@@ -47,6 +47,9 @@ al terminar la ronda.
 - Tutorial ilustrado la primera vez que se abre la app.
 - Cover con el modo actual.
 - Iconos SVG del modo, basados en los originales de Chooser.
+- Icono de lanzador al estilo Sailfish: forma circular a sangre, degradado
+  morado y glifo blanco del punto/anillo original. Se regenera con
+  `tools/generate_icons.py`.
 
 ## Diferencias con la versión Android
 

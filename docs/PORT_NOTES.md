@@ -13,6 +13,7 @@ Mapa entre la app Android original y esta versión nativa para Sailfish OS.
 | `SettingsDataStore` (JSON) | `QSettings` en `AppDataLocation/settings.ini` |
 | Tutorial con páginas Compose | `TutorialPage.qml` + ilustraciones animadas |
 | Iconos vectoriales Android | SVG con los mismos `pathData` |
+| Icono de lanzador (círculo morado) | `tools/generate_icons.py`: forma a sangre, degradado y glifo blanco |
 
 ## Lógica
 
