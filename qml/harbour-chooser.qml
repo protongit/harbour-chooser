@@ -23,7 +23,7 @@ ApplicationWindow {
         id: tutorialTimer
         interval: 0
         onTriggered: {
-            if (!chooserSettings.hasSeenTutorial)
+            if (!chooserSettings.hasSeenTutorial && !chooserSkipTutorial)
                 pageStack.push(Qt.resolvedUrl("pages/TutorialPage.qml"))
         }
     }

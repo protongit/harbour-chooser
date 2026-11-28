@@ -17,10 +17,12 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QImage>
 #include <QMap>
 #include <QSet>
 #include <QStandardPaths>
 #include <QTextStream>
+#include <QTimer>
 
 #include <algorithm>
 
@@ -309,6 +311,58 @@ QString qmlRoot()
     return installed;
 }
 
+void runDemo(QQuickView *view, ChooserEngine *engine, ChooserSettings *settings,
+             const QString &mode)
+{
+    if (mode == QStringLiteral("tutorial")) {
+        QTimer::singleShot(1500, [view]() {
+            const QImage image = view->grabWindow();
+            const QString path = QStringLiteral("/tmp/chooser-demo-tutorial.png");
+            image.save(path);
+            qWarning() << "demo screenshot" << path << image.size();
+            QCoreApplication::quit();
+        });
+        return;
+    }
+
+    const int targetMode = mode == QStringLiteral("group") ? 1
+                         : mode == QStringLiteral("order") ? 2 : 0;
+    const int originalMode = settings->mode();
+    const int originalCount = settings->count();
+
+    QTimer::singleShot(700, [view, engine, settings, targetMode]() {
+        settings->setMode(targetMode);
+        settings->setCount(targetMode == 1 ? 2 : 1);
+        engine->setSingleDelay(700);
+        engine->setGroupDelay(700);
+        engine->setOrderDelay(700);
+
+        const qreal w = view->width();
+        const qreal h = view->height();
+        const QPointF points[5] = {
+            QPointF(0.22 * w, 0.36 * h),
+            QPointF(0.50 * w, 0.24 * h),
+            QPointF(0.78 * w, 0.36 * h),
+            QPointF(0.36 * w, 0.64 * h),
+            QPointF(0.64 * w, 0.64 * h)
+        };
+        for (int i = 0; i < 5; ++i)
+            engine->touchDown(i + 1, points[i]);
+    });
+
+    const int shotDelay = targetMode == 2 ? 4300 : 2200;
+    QTimer::singleShot(shotDelay, [view, settings, originalMode, originalCount, mode]() {
+        const QImage image = view->grabWindow();
+        const QString path = QStringLiteral("/tmp/chooser-demo-%1.png").arg(mode);
+        image.save(path);
+        qWarning() << "demo screenshot" << path << image.size();
+
+        settings->setMode(originalMode);
+        settings->setCount(originalCount);
+        QCoreApplication::quit();
+    });
+}
+
 int runQmlCheck(ChooserEngine *engine, ChooserSettings *settings, ChooserFeedback *feedback)
 {
     const QString root = qmlRoot();
@@ -318,6 +372,7 @@ int runQmlCheck(ChooserEngine *engine, ChooserSettings *settings, ChooserFeedbac
     qmlEngine.rootContext()->setContextProperty(QStringLiteral("chooserEngine"), engine);
     qmlEngine.rootContext()->setContextProperty(QStringLiteral("chooserSettings"), settings);
     qmlEngine.rootContext()->setContextProperty(QStringLiteral("chooserFeedback"), feedback);
+    qmlEngine.rootContext()->setContextProperty(QStringLiteral("chooserSkipTutorial"), true);
 
     const QStringList files = QStringList()
         << QStringLiteral("harbour-chooser.qml")
@@ -363,11 +418,16 @@ int main(int argc, char *argv[])
 {
     bool selfTest = false;
     bool qmlCheck = false;
+    QString demoMode;
     for (int i = 1; i < argc; ++i) {
         if (qstrcmp(argv[i], "--selftest") == 0)
             selfTest = true;
         else if (qstrcmp(argv[i], "--qmlcheck") == 0)
             qmlCheck = true;
+        else if (qstrcmp(argv[i], "--demo") == 0)
+            demoMode = QStringLiteral("single");
+        else if (qstrncmp(argv[i], "--demo=", 7) == 0)
+            demoMode = QString::fromLocal8Bit(argv[i] + 7);
     }
 
     QCoreApplication::setOrganizationName(QStringLiteral("org.hensip"));
@@ -428,6 +488,8 @@ int main(int argc, char *argv[])
     view->rootContext()->setContextProperty(QStringLiteral("chooserEngine"), &engine);
     view->rootContext()->setContextProperty(QStringLiteral("chooserSettings"), &settings);
     view->rootContext()->setContextProperty(QStringLiteral("chooserFeedback"), &feedback);
+    view->rootContext()->setContextProperty(QStringLiteral("chooserSkipTutorial"),
+                                            !demoMode.isEmpty() && demoMode != QStringLiteral("tutorial"));
 
     const QString mainQml = qmlRoot() + QStringLiteral("/harbour-chooser.qml");
     view->setSource(QUrl::fromLocalFile(mainQml));
@@ -437,6 +499,9 @@ int main(int argc, char *argv[])
             qWarning() << errors.at(i).toString();
     }
     view->show();
+
+    if (!demoMode.isEmpty())
+        runDemo(view.data(), &engine, &settings, demoMode);
 
     return app->exec();
 }
