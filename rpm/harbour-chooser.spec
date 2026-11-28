@@ -1,7 +1,7 @@
 Name:       harbour-chooser
 Summary:    Multi-touch random chooser
 Version:    1.0.0
-Release:    1
+Release:    2
 License:    GPL-3.0-or-later
 URL:        https://github.com/UrAvgCode/Chooser
 Source0:    %{name}-%{version}.tar.bz2

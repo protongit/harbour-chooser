@@ -37,7 +37,8 @@ DISTFILES += \
     rpm/harbour-chooser.spec \
     README.md \
     CHANGELOG.md \
-    LICENSE
+    LICENSE \
+    tools/generate_icons.py
 
 sounds.files = \
     sounds/finger_down.wav \
