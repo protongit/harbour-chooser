@@ -86,8 +86,9 @@ Item {
                 border.color: "white"
 
                 Rectangle {
-                    anchors.fill: parent
-                    anchors.margins: -height * 0.14
+                    width: parent.width * 1.28
+                    height: width
+                    anchors.centerIn: parent
                     radius: width / 2
                     color: "transparent"
                     border.width: Math.max(2, width * 0.025)

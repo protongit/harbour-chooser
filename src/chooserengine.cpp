@@ -311,8 +311,12 @@ void ChooserEngine::touchUp(int id)
     if (m_active.isEmpty()) {
         m_selectPending = false;
         m_orderPending = false;
-        if (m_winnerChosen)
+        if (m_winnerChosen) {
             m_resetCountdown = lifetimeForMode();
+        } else {
+            // Nobody was picked: bring the top buttons back immediately.
+            m_interactionActive = false;
+        }
         emit interactionChanged();
     }
 }

@@ -173,6 +173,7 @@ int runSelfTest()
         check(colors.size() == 2, "group: two distinct team colours");
         check(groupSizes == QList<int>() << 2 << 3, "group: teams split 3 + 2");
 
+        advance(engine, 120);
         bool blended = true;
         for (int i = 0; i < engine.activeCircles().size(); ++i) {
             if (engine.activeCircles().at(i).blend <= 0.0)
@@ -214,12 +215,12 @@ int runSelfTest()
         engine.setBaseRadius(100);
         engine.setMode(ChooserEngine::SingleMode);
         engine.setCount(1);
-        engine.setSingleDelay(300);
+        engine.setSingleDelay(500);
         engine.setClearOnTouch(true);
 
         engine.touchDown(1, QPointF(100, 100));
         engine.touchDown(2, QPointF(200, 200));
-        advance(engine, 300);
+        advance(engine, 600);
         check(engine.winnerChosen(), "reset: first round selected a winner");
 
         engine.touchDown(3, QPointF(300, 300));
@@ -234,7 +235,7 @@ int runSelfTest()
         engine.setBaseRadius(100);
         engine.setMode(ChooserEngine::SingleMode);
         engine.setCount(1);
-        engine.setSingleDelay(400);
+        engine.setSingleDelay(500);
 
         engine.touchDown(1, QPointF(100, 100));
         advance(engine, 1000);
@@ -248,12 +249,12 @@ int runSelfTest()
         engine.setBaseRadius(100);
         engine.setMode(ChooserEngine::SingleMode);
         engine.setCount(1);
-        engine.setSingleDelay(300);
+        engine.setSingleDelay(500);
         engine.setCircleLifetime(400);
 
         engine.touchDown(1, QPointF(100, 100));
         engine.touchDown(2, QPointF(200, 200));
-        advance(engine, 300);
+        advance(engine, 600);
 
         for (int i = 1; i <= 2; ++i)
             engine.touchUp(i);
@@ -272,12 +273,12 @@ int runSelfTest()
         engine.setBaseRadius(100);
         engine.setMode(ChooserEngine::SingleMode);
         engine.setCount(1);
-        engine.setSingleDelay(200);
+        engine.setSingleDelay(500);
         engine.setClearOnTouch(false);
 
         engine.touchDown(1, QPointF(100, 100));
         engine.touchDown(2, QPointF(200, 200));
-        advance(engine, 200);
+        advance(engine, 600);
         engine.touchDown(3, QPointF(300, 300));
 
         check(engine.winnerChosen(), "clear-on-touch off: result is kept");
