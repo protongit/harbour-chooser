@@ -45,6 +45,9 @@ falta mutex.
 - `--qmlcheck`: carga las 5 páginas QML con la plataforma `minimal`.
 - `--hapticcheck`: comprueba el marshalling de ngfd y el estado de los tres
   sonidos (`Ready`).
+- `--touchtest`: construye un `QTouchDevice` y envía `TouchBegin`, `TouchUpdate`
+  y `TouchEnd` reales a `ChooserBoard`; verifica altas, movimiento, selección y
+  reinicio.
 - `--demo=single|group|order|idle|settings|tutorial`: inyecta dedos y guarda
   una captura con `grabToImage`.
 

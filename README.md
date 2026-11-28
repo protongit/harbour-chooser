@@ -99,6 +99,9 @@ QT_QPA_PLATFORM=minimal harbour-chooser --qmlcheck
 # Comprueba sonido y vibración (ngfd) sin abrir ventana
 QT_QPA_PLATFORM=minimal harbour-chooser --hapticcheck
 
+# Recorre el camino real de QTouchEvent en ChooserBoard
+QT_QPA_PLATFORM=minimal harbour-chooser --touchtest
+
 # Inyecta dedos y guarda una captura: single, group, order, idle,
 # settings o tutorial
 harbour-chooser --demo=single
