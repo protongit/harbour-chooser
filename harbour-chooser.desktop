@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+X-Nemo-Application-Type=silica-qt5
+Icon=harbour-chooser
+Exec=harbour-chooser
+Name=Chooser
+Name[es]=Chooser
+Comment=Pick a random finger, team or order
+Comment[es]=Elige al azar un dedo, un equipo o un orden
+Categories=Utility;
+
+[X-Sailjail]
+OrganizationName=org.hensip
+ApplicationName=harbour-chooser
+Permissions=Audio;

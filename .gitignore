@@ -1,0 +1,9 @@
+*.o
+moc_*
+Makefile
+Makefile.*
+.harbour-chooser.qmltypes
+harbour-chooser
+RPMS/
+.sfdk/
+*.tar.bz2
