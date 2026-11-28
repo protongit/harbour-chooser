@@ -314,12 +314,22 @@ QString qmlRoot()
 void runDemo(QQuickView *view, ChooserEngine *engine, ChooserSettings *settings,
              const QString &mode, bool keep)
 {
-    if (mode == QStringLiteral("tutorial")) {
-        if (!keep) {
-            QTimer::singleShot(1500, [view]() {
-                QMetaObject::invokeMethod(view->rootObject(), "captureTo",
+    if (mode == QStringLiteral("tutorial")
+            || mode == QStringLiteral("idle")
+            || mode == QStringLiteral("settings")) {
+        if (mode == QStringLiteral("settings")) {
+            QTimer::singleShot(600, [view]() {
+                QMetaObject::invokeMethod(view->rootObject(), "openPage",
                                           Q_ARG(QVariant,
-                                                QStringLiteral("/tmp/chooser-demo-tutorial.png")));
+                                                QStringLiteral("pages/SettingsPage.qml")));
+            });
+        }
+        if (!keep) {
+            const int delay = mode == QStringLiteral("settings") ? 2200 : 1500;
+            QTimer::singleShot(delay, [view, mode]() {
+                QMetaObject::invokeMethod(
+                    view->rootObject(), "captureTo",
+                    Q_ARG(QVariant, QStringLiteral("/tmp/chooser-demo-%1.png").arg(mode)));
                 QTimer::singleShot(1000, []() { QCoreApplication::quit(); });
             });
         }

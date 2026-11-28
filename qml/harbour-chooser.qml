@@ -32,6 +32,10 @@ ApplicationWindow {
 
     // Used by --demo to produce a screenshot on devices where the window
     // grab path is unavailable.
+    function openPage(url) {
+        pageStack.push(Qt.resolvedUrl(url))
+    }
+
     function captureTo(path) {
         contentItem.grabToImage(function(result) {
             var ok = result.saveToFile(path)
