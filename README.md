@@ -9,6 +9,15 @@ La interfaz está escrita en QML con Silica y el juego (multitáctil, tiempos,
 selección, animaciones y colores) en C++ con `QQuickPaintedItem`. No usa
 Android, Java ni WebView.
 
+## Capturas
+
+| Single | Group | Order |
+| --- | --- | --- |
+| ![Single](screenshots/single.png) | ![Group](screenshots/group.png) | ![Order](screenshots/order.png) |
+
+Las capturas están tomadas en el propio dispositivo con el modo de
+demostración de la app.
+
 ## Modos
 
 - **Single**: elige al azar uno o varios dedos de todos los que tocan la
@@ -86,6 +95,13 @@ harbour-chooser --selftest
 
 # Carga de todas las páginas QML con la plataforma "minimal"
 QT_QPA_PLATFORM=minimal harbour-chooser --qmlcheck
+
+# Comprueba sonido y vibración (ngfd) sin abrir ventana
+QT_QPA_PLATFORM=minimal harbour-chooser --hapticcheck
+
+# Inyecta dedos y guarda una captura: single, group, order, idle,
+# settings o tutorial
+harbour-chooser --demo=single
 ```
 
 En el dispositivo se pueden ejecutar directamente:
