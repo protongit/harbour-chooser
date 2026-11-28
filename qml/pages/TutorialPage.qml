@@ -80,7 +80,7 @@ Page {
                 width: parent.width
                 height: Theme.itemSizeSmall
 
-                Button {
+                PillButton {
                     anchors.right: parent.right
                     anchors.rightMargin: Theme.horizontalPageMargin
                     anchors.verticalCenter: parent.verticalCenter
@@ -151,15 +151,16 @@ Page {
                 anchors.horizontalCenter: parent.horizontalCenter
                 spacing: Theme.paddingMedium
 
-                Button {
+                PillButton {
                     width: Math.round(Theme.itemSizeLarge * 1.1)
                     visible: page.index > 0
                     text: qsTr("Back")
                     onClicked: page.back()
                 }
 
-                Button {
+                PillButton {
                     width: Math.round(Theme.itemSizeLarge * 1.1)
+                    primary: true
                     text: page.index === page.pages.length - 1
                           ? qsTr("Done")
                           : qsTr("Next")

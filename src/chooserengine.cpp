@@ -354,16 +354,12 @@ void ChooserEngine::chooseFinger()
     std::shuffle(order.begin(), order.end(), m_rng);
 
     QVector<QColor> winnerColors;
-    QVector<ChooserCircle> removed;
 
     for (int i = 0; i < order.size(); ++i) {
-        const int index = order.at(i);
-        const bool chosen = i >= order.size() - m_count;
-        if (chosen) {
+        if (i >= order.size() - m_count) {
+            const int index = order.at(i);
             m_active[index].winner = true;
             winnerColors.append(m_active.at(index).color);
-        } else {
-            removed.append(m_active.at(index));
         }
     }
 
@@ -381,7 +377,6 @@ void ChooserEngine::chooseFinger()
 
     emit chosenSound();
     emit vibrateRequested(100);
-    Q_UNUSED(removed);
 }
 
 void ChooserEngine::chooseGroup()

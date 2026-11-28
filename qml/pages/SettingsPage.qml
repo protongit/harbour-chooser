@@ -160,13 +160,13 @@ Page {
                 text: qsTr("Help")
             }
 
-            Button {
+            PillButton {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: qsTr("Show tutorial")
                 onClicked: pageStack.push(Qt.resolvedUrl("TutorialPage.qml"))
             }
 
-            Button {
+            PillButton {
                 id: resetButton
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: qsTr("Reset settings")

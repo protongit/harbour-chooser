@@ -25,6 +25,7 @@ DISTFILES += \
     qml/pages/TutorialPage.qml \
     qml/components/SettingSlider.qml \
     qml/components/TutorialIllustration.qml \
+    qml/components/PillButton.qml \
     qml/cover/CoverPage.qml \
     qml/assets/mode-single.svg \
     qml/assets/mode-group.svg \
