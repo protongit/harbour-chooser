@@ -125,6 +125,16 @@ ChooserFeedback::ChooserFeedback(QObject *parent)
     m_fingerDown->setVolume(0.9);
     m_fingerUp->setVolume(0.9);
     m_fingerChosen->setVolume(0.9);
+
+    QObject::connect(m_fingerDown, &QSoundEffect::statusChanged, this, [this]() {
+        qDebug() << "Chooser: sound finger_down status" << m_fingerDown->status();
+    });
+    QObject::connect(m_fingerUp, &QSoundEffect::statusChanged, this, [this]() {
+        qDebug() << "Chooser: sound finger_up status" << m_fingerUp->status();
+    });
+    QObject::connect(m_fingerChosen, &QSoundEffect::statusChanged, this, [this]() {
+        qDebug() << "Chooser: sound finger_chosen status" << m_fingerChosen->status();
+    });
 }
 
 ChooserFeedback::~ChooserFeedback()

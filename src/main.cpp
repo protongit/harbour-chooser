@@ -511,7 +511,8 @@ int main(int argc, char *argv[])
     if (hapticCheck) {
         feedback.setVibrationEnabled(true);
         feedback.vibrate(100);
-        QTimer::singleShot(800, []() { QCoreApplication::quit(); });
+        feedback.playFingerChosen();
+        QTimer::singleShot(1200, []() { QCoreApplication::quit(); });
         return app->exec();
     }
 
