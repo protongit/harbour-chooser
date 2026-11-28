@@ -569,13 +569,22 @@ int main(int argc, char *argv[])
         return runTouchTest();
 
     if (iconCheck) {
-        const QIcon icon = QIcon::fromTheme(QStringLiteral("harbour-chooser"));
-        const QPixmap pixmap = icon.pixmap(256, 256);
-        pixmap.save(QStringLiteral("/tmp/chooser-theme-icon.png"));
-        qDebug() << "Chooser: icon theme" << QIcon::themeName()
-                 << "sizes" << icon.availableSizes()
-                 << "pixmap" << pixmap.size();
-        return pixmap.isNull() ? 1 : 0;
+        const QStringList themes = QStringList()
+            << QStringLiteral("hicolor") << QStringLiteral("sailfish");
+        int found = 0;
+        for (int i = 0; i < themes.size(); ++i) {
+            QIcon::setThemeName(themes.at(i));
+            const QIcon icon = QIcon::fromTheme(QStringLiteral("harbour-chooser"));
+            const QPixmap pixmap = icon.pixmap(256, 256);
+            if (!pixmap.isNull()) {
+                ++found;
+                pixmap.save(QStringLiteral("/tmp/chooser-theme-%1.png").arg(themes.at(i)));
+            }
+            qDebug() << "Chooser: icon theme" << themes.at(i)
+                     << "sizes" << icon.availableSizes()
+                     << "pixmap" << pixmap.size();
+        }
+        return found > 0 ? 0 : 1;
     }
 
     qmlRegisterType<ChooserBoard>("harbour.chooser", 1, 0, "ChooserBoard");
