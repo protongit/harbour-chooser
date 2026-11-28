@@ -325,13 +325,17 @@ void runDemo(QQuickView *view, ChooserEngine *engine, ChooserSettings *settings,
             });
         }
         if (!keep) {
-            const int delay = mode == QStringLiteral("settings") ? 2200 : 1500;
-            QTimer::singleShot(delay, [view, mode]() {
-                QMetaObject::invokeMethod(
-                    view->rootObject(), "captureTo",
-                    Q_ARG(QVariant, QStringLiteral("/tmp/chooser-demo-%1.png").arg(mode)));
-                QTimer::singleShot(1000, []() { QCoreApplication::quit(); });
+            const QString path = QStringLiteral("/tmp/chooser-demo-%1.png").arg(mode);
+            // The first attempt can race the compositor mapping the window.
+            QTimer::singleShot(1500, [view, path]() {
+                QMetaObject::invokeMethod(view->rootObject(), "captureTo",
+                                          Q_ARG(QVariant, path));
             });
+            QTimer::singleShot(2600, [view, path]() {
+                QMetaObject::invokeMethod(view->rootObject(), "captureTo",
+                                          Q_ARG(QVariant, path));
+            });
+            QTimer::singleShot(3600, []() { QCoreApplication::quit(); });
         }
         return;
     }
@@ -364,10 +368,14 @@ void runDemo(QQuickView *view, ChooserEngine *engine, ChooserSettings *settings,
     const int shotDelay = targetMode == 2 ? 4300 : 2200;
     QTimer::singleShot(shotDelay, [view, settings, originalMode, originalCount, mode, keep]() {
         if (!keep) {
+            const QString path = QStringLiteral("/tmp/chooser-demo-%1.png").arg(mode);
             QMetaObject::invokeMethod(view->rootObject(), "captureTo",
-                                      Q_ARG(QVariant,
-                                            QStringLiteral("/tmp/chooser-demo-%1.png").arg(mode)));
-            QTimer::singleShot(1000, [settings, originalMode, originalCount]() {
+                                      Q_ARG(QVariant, path));
+            QTimer::singleShot(600, [view, path]() {
+                QMetaObject::invokeMethod(view->rootObject(), "captureTo",
+                                          Q_ARG(QVariant, path));
+            });
+            QTimer::singleShot(1600, [settings, originalMode, originalCount]() {
                 settings->setMode(originalMode);
                 settings->setCount(originalCount);
                 QCoreApplication::quit();
