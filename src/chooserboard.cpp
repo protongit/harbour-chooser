@@ -59,7 +59,6 @@ ChooserBoard::ChooserBoard(QQuickItem *parent)
     , m_mouseId(-1)
 {
     setAntialiasing(true);
-    setAcceptTouchEvents(true);
     setAcceptedMouseButtons(Qt::LeftButton);
     setOpaquePainting(true);
 
