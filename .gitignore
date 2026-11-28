@@ -7,3 +7,5 @@ harbour-chooser
 RPMS/
 .sfdk/
 *.tar.bz2
+documentation.list
+*.qmltypes
