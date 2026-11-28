@@ -48,6 +48,20 @@ al terminar la ronda.
 - Cover con el modo actual.
 - Iconos SVG del modo, basados en los originales de Chooser.
 
+## Diferencias con la versión Android
+
+- Sailfish ya entrega la ventana a pantalla completa y no permite ocultar la
+  barra de estado del sistema, así que los ajustes «Full Screen» y «Additional
+  Button Padding» de Android se han sustituido por un margen fijo adaptado a
+  Silica.
+- La vibración usa ngfd (`com.nokia.NonGraphicFeedback1`) en lugar de
+  `Vibrator`/`VibrationEffect`, porque QtFeedback no está permitido por
+  Harbour.
+- No se incluyen la importación/exportación JSON de ajustes ni el selector de
+  idioma de Android; el texto usa `qsTr()` y sigue el idioma del sistema.
+- El efecto de «círculos negros» tras elegir en Single se ha adaptado a un
+  destello del color medio que funde a negro.
+
 ## Estructura
 
 ```

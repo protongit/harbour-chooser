@@ -115,6 +115,7 @@ Page {
             }
             onPressAndHold: {
                 modeButton.held = true
+                chooserEngine.reset()
                 pageStack.push(Qt.resolvedUrl("SettingsPage.qml"))
             }
         }
