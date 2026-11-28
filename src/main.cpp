@@ -23,6 +23,8 @@
 #include <QStandardPaths>
 #include <QTextStream>
 #include <QTimer>
+#include <QTouchDevice>
+#include <QTouchEvent>
 
 #include <algorithm>
 
@@ -99,6 +101,89 @@ void check(bool condition, const char *name)
         fprintf(stdout, "FAIL  %s\n", name);
         ++testFailures;
     }
+}
+
+int runTouchTest()
+{
+    testFailures = 0;
+    fprintf(stdout, "harbour-chooser touch path test\n");
+
+    QTouchDevice device;
+    device.setName(QStringLiteral("test-touchscreen"));
+    device.setType(QTouchDevice::TouchScreen);
+    device.setCapabilities(QTouchDevice::Position);
+    device.setMaximumTouchPoints(10);
+
+    ChooserEngine engine;
+    engine.setMode(ChooserEngine::SingleMode);
+    engine.setCount(1);
+    engine.setSingleDelay(500);
+    engine.setBaseRadius(100);
+
+    ChooserBoard board;
+    board.setEngine(&engine);
+    board.setSize(QSizeF(1000, 2000));
+
+    QList<QTouchEvent::TouchPoint> pressed;
+    for (int i = 0; i < 5; ++i) {
+        QTouchEvent::TouchPoint point;
+        point.setId(i);
+        point.setState(Qt::TouchPointPressed);
+        point.setPos(QPointF(100.0 + i * 50.0, 300.0));
+        point.setScenePos(point.pos());
+        point.setScreenPos(point.pos());
+        pressed.append(point);
+    }
+
+    QTouchEvent begin(QEvent::TouchBegin, &device, Qt::NoModifier,
+                      Qt::TouchPointPressed, pressed);
+    QCoreApplication::sendEvent(&board, &begin);
+    check(engine.activeCount() == 5, "touch: five pressed points create five circles");
+
+    QList<QTouchEvent::TouchPoint> moved;
+    for (int i = 0; i < 5; ++i) {
+        QTouchEvent::TouchPoint point;
+        point.setId(i);
+        point.setState(Qt::TouchPointMoved);
+        point.setPos(QPointF(110.0 + i * 50.0, 320.0));
+        point.setScenePos(point.pos());
+        point.setScreenPos(point.pos());
+        moved.append(point);
+    }
+
+    QTouchEvent update(QEvent::TouchUpdate, &device, Qt::NoModifier,
+                       Qt::TouchPointMoved, moved);
+    QCoreApplication::sendEvent(&board, &update);
+    check(qAbs(engine.activeCircles().at(0).pos.x() - 110.0) < 0.01,
+          "touch: moved points update the circles");
+
+    advance(engine, 700);
+    check(engine.winnerChosen(), "touch: selection runs after the delay");
+    check(engine.activeCount() == 1, "touch: only the winner stays active");
+
+    QList<QTouchEvent::TouchPoint> released;
+    for (int i = 0; i < 5; ++i) {
+        QTouchEvent::TouchPoint point;
+        point.setId(i);
+        point.setState(Qt::TouchPointReleased);
+        point.setPos(QPointF(110.0 + i * 50.0, 320.0));
+        point.setScenePos(point.pos());
+        point.setScreenPos(point.pos());
+        released.append(point);
+    }
+
+    QTouchEvent end(QEvent::TouchEnd, &device, Qt::NoModifier,
+                    Qt::TouchPointReleased, released);
+    QCoreApplication::sendEvent(&board, &end);
+    advance(engine, 2000);
+    check(engine.activeCount() == 0, "touch: released fingers clear the table");
+    check(!engine.interactionActive(), "touch: the round is fully reset");
+
+    fprintf(stdout, "%s (%d failure%s)\n",
+            testFailures == 0 ? "TOUCHTEST OK" : "TOUCHTEST FAILED",
+            testFailures,
+            testFailures == 1 ? "" : "s");
+    return testFailures == 0 ? 0 : 1;
 }
 
 int runSelfTest()
@@ -438,6 +523,7 @@ int runQmlCheck(ChooserEngine *engine, ChooserSettings *settings, ChooserFeedbac
 int main(int argc, char *argv[])
 {
     bool selfTest = false;
+    bool touchTest = false;
     bool qmlCheck = false;
     bool hapticCheck = false;
     bool demoKeep = false;
@@ -445,6 +531,8 @@ int main(int argc, char *argv[])
     for (int i = 1; i < argc; ++i) {
         if (qstrcmp(argv[i], "--selftest") == 0)
             selfTest = true;
+        else if (qstrcmp(argv[i], "--touchtest") == 0)
+            touchTest = true;
         else if (qstrcmp(argv[i], "--qmlcheck") == 0)
             qmlCheck = true;
         else if (qstrcmp(argv[i], "--hapticcheck") == 0)
@@ -471,6 +559,9 @@ int main(int argc, char *argv[])
         qputenv("QT_QPA_PLATFORM", "minimal");
 
     QScopedPointer<QGuiApplication> app(SailfishApp::application(argc, argv));
+
+    if (touchTest)
+        return runTouchTest();
 
     qmlRegisterType<ChooserBoard>("harbour.chooser", 1, 0, "ChooserBoard");
     qmlRegisterUncreatableType<ChooserEngine>("harbour.chooser", 1, 0,
