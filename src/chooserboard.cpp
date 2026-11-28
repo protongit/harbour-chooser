@@ -104,6 +104,10 @@ void ChooserBoard::onTick()
     if (!m_engine)
         return;
 
+    // Do not animate while the app is covered, locked or suspended.
+    if (!isVisible() || !window() || !window()->isExposed())
+        return;
+
     qreal dt = static_cast<qreal>(elapsed);
     if (dt < 1.0)
         dt = 1.0;

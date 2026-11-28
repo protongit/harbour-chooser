@@ -82,8 +82,8 @@ Q_DECLARE_METATYPE(NgfPropertyList)
 namespace {
 
 const char *kNgfService = "com.nokia.NonGraphicFeedback1.Backend";
-const char *kNgfPath = "/com/nokia/nonGraphicFeedback1";
-const char *kNgfInterface = "com.nokia.NonGraphicFeedback1.Backend";
+const char *kNgfPath = "/com/nokia/NonGraphicFeedback1";
+const char *kNgfInterface = "com.nokia.NonGraphicFeedback1";
 
 void playNgfEvent(const QString &event)
 {
@@ -94,9 +94,15 @@ void playNgfEvent(const QString &event)
         QStringLiteral("Play"));
     message << event << QVariant::fromValue(NgfPropertyList());
 
-    const QDBusMessage reply = QDBusConnection::systemBus().call(message, QDBus::NoBlock);
-    if (reply.type() == QDBusMessage::ErrorMessage)
+    const QDBusMessage reply = QDBusConnection::systemBus().call(message,
+                                                                 QDBus::Block,
+                                                                 500);
+    if (reply.type() == QDBusMessage::ErrorMessage) {
         qWarning() << "Chooser: ngfd event failed:" << event << reply.errorMessage();
+    } else {
+        qDebug() << "Chooser: ngfd" << event
+                 << "event id" << reply.arguments().value(0).toUInt();
+    }
 }
 
 } // namespace

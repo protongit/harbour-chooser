@@ -439,6 +439,7 @@ int main(int argc, char *argv[])
 {
     bool selfTest = false;
     bool qmlCheck = false;
+    bool hapticCheck = false;
     bool demoKeep = false;
     QString demoMode;
     for (int i = 1; i < argc; ++i) {
@@ -446,6 +447,8 @@ int main(int argc, char *argv[])
             selfTest = true;
         else if (qstrcmp(argv[i], "--qmlcheck") == 0)
             qmlCheck = true;
+        else if (qstrcmp(argv[i], "--hapticcheck") == 0)
+            hapticCheck = true;
         else if (qstrcmp(argv[i], "--demo") == 0)
             demoMode = QStringLiteral("single");
         else if (qstrncmp(argv[i], "--demo=", 7) == 0)
@@ -504,6 +507,13 @@ int main(int argc, char *argv[])
 
     QObject::connect(&settings, &ChooserSettings::changed, applySettings);
     applySettings();
+
+    if (hapticCheck) {
+        feedback.setVibrationEnabled(true);
+        feedback.vibrate(100);
+        QTimer::singleShot(800, []() { QCoreApplication::quit(); });
+        return app->exec();
+    }
 
     if (qmlCheck)
         return runQmlCheck(&engine, &settings, &feedback);
