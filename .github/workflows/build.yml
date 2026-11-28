@@ -1,0 +1,41 @@
+name: Build SailfishOS RPM
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  SAILFISH_RELEASE: 5.1.0.11
+
+jobs:
+  build:
+    name: Build aarch64 RPM
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Build RPM
+        uses: R1tschY/sailfish-build-rpm@v1
+        with:
+          arch: aarch64
+          release: ${{ env.SAILFISH_RELEASE }}
+          check: false
+          fix-version: false
+
+      - name: Upload RPM
+        uses: actions/upload-artifact@v4
+        with:
+          name: harbour-chooser-aarch64
+          path: RPMS/*.rpm
+          if-no-files-found: error

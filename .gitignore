@@ -1,11 +1,28 @@
+# Build outputs (qmake / Sailfish SDK)
 *.o
-moc_*
+*.so
+moc_*.cpp
+moc_*.h
 Makefile
 Makefile.*
-.harbour-chooser.qmltypes
-harbour-chooser
-RPMS/
-.sfdk/
-*.tar.bz2
+.qmake.stash
 documentation.list
+harbour-chooser
 *.qmltypes
+*.tar.bz2
+*.rpm
+
+# Sailfish SDK and build trees
+.sfdk/
+RPMS/
+build/
+deploy/
+
+# Logs
+*.log
+
+# Editors and OS files
+*.swp
+*.swo
+*~
+.DS_Store

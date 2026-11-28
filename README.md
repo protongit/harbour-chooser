@@ -1,4 +1,12 @@
+<p align="right">
+  <img src="icons/256x256/harbour-chooser.png" width="112" alt="Icono de Chooser">
+</p>
+
 # Chooser para Sailfish OS
+
+[![Release](https://img.shields.io/github/v/release/protongit/harbour-chooser?logo=github&label=release)](https://github.com/protongit/harbour-chooser/releases)
+[![License](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](LICENSE)
+[![Sailfish OS](https://img.shields.io/badge/Sailfish_OS-5.x-00a5dc)](https://sailfishos.org)
 
 Port nativo a Sailfish OS de [Chooser](https://github.com/UrAvgCode/Chooser),
 la aplicación Android que decide al azar entre varias personas: todo el mundo
@@ -7,7 +15,11 @@ todos los dedos.
 
 La interfaz está escrita en QML con Silica y el juego (multitáctil, tiempos,
 selección, animaciones y colores) en C++ con `QQuickPaintedItem`. No usa
-Android, Java ni WebView.
+Android, Java ni WebView. Todo ocurre en el dispositivo y no hace ninguna
+conexión de red.
+
+**Repositorio:** <https://github.com/protongit/harbour-chooser>  
+**Versión:** 1.0.1 · probada en Jolla Phone 2026 (Sailfish OS 5.2.0.22)
 
 ## Capturas
 
@@ -51,60 +63,45 @@ al terminar la ronda.
   morado y glifo blanco del punto/anillo original. Se regenera con
   `tools/generate_icons.py`.
 
-## Diferencias con la versión Android
+## Instalación
 
-- Sailfish ya entrega la ventana a pantalla completa y no permite ocultar la
-  barra de estado del sistema, así que los ajustes «Full Screen» y «Additional
-  Button Padding» de Android se han sustituido por un margen fijo adaptado a
-  Silica.
-- La vibración usa ngfd (`com.nokia.NonGraphicFeedback1`) en lugar de
-  `Vibrator`/`VibrationEffect`, porque QtFeedback no está permitido por
-  Harbour.
-- No se incluyen la importación/exportación JSON de ajustes ni el selector de
-  idioma de Android; el texto usa `qsTr()` y sigue el idioma del sistema.
-- El efecto de «círculos negros» tras elegir en Single se ha adaptado a un
-  destello del color medio que funde a negro.
+### Desde GitHub Releases
 
-## Estructura
-
-```
-harbour-chooser/
-├── src/
-│   ├── chooserengine.*      lógica pura: dedos, modos, tiempos, colores
-│   ├── chooserboard.*       QQuickPaintedItem: pintura y multitáctil
-│   ├── choosersettings.*    QSettings dentro de AppDataLocation
-│   ├── chooserfeedback.*    QSoundEffect + ngfd (D-Bus) para la vibración
-│   └── main.cpp             arranque, autotest y comprobación QML
-├── qml/                     interfaz Silica
-├── sounds/                  sonidos WAV
-├── icons/                   iconos de lanzador
-└── rpm/                     empaquetado RPM
-```
-
-## Compilar
-
-El proyecto vive dentro del workspace del SDK:
+1. Abre la [última release](https://github.com/protongit/harbour-chooser/releases/latest)
+   y descarga el RPM de tu arquitectura (`aarch64`, `armv7hl` o `i486`).
+2. Cópialo al teléfono e instálalo:
 
 ```bash
-cd /home/hensip/Proyectos/SailfishOS/harbour-chooser
-sg docker -c 'cd /home/hensip/Proyectos/SailfishOS/harbour-chooser && \
-  DOCKER_HOST=unix:///var/run/docker.sock ~/SailfishOS/bin/sfdk \
-  -c target=SailfishOS-5.1.0.11-aarch64 build'
-```
-
-El RPM aparece en `RPMS/harbour-chooser-*.aarch64.rpm`.
-
-## Instalar en el dispositivo
-
-```bash
-scp RPMS/harbour-chooser-*.aarch64.rpm defaultuser@192.168.1.39:/home/defaultuser/
-ssh -t defaultuser@192.168.1.39 \
+scp harbour-chooser-*.aarch64.rpm defaultuser@<telefono>:/home/defaultuser/
+ssh -t defaultuser@<telefono> \
   'devel-su pkcon install-local -y /home/defaultuser/harbour-chooser-*.rpm'
+```
+
+`devel-su` pide la contraseña de modo desarrollador configurada en
+**Ajustes → Sistema → Modo desarrollador**.
+
+### Compilar
+
+Requisitos: Sailfish SDK con el target `SailfishOS-5.1.0.11-aarch64` (o el
+target correspondiente a tu dispositivo).
+
+```bash
+git clone https://github.com/protongit/harbour-chooser.git
+cd harbour-chooser
+sfdk -c target=SailfishOS-5.1.0.11-aarch64 build
+```
+
+El RPM aparece en `RPMS/harbour-chooser-*.aarch64.rpm`. El proyecto también
+pasa la validación de Harbour:
+
+```bash
+sfdk -c target=SailfishOS-5.1.0.11-aarch64 check -s harbour \
+  RPMS/harbour-chooser-*.aarch64.rpm
 ```
 
 ## Verificar sin pantalla
 
-El binario incluye dos comprobaciones que no abren ventana:
+El binario incluye comprobaciones que no abren ventana:
 
 ```bash
 # Lógica del motor: 8 escenarios (single, grupos, orden, reinicio, ...)
@@ -124,11 +121,54 @@ QT_QPA_PLATFORM=minimal harbour-chooser --touchtest
 harbour-chooser --demo=single
 ```
 
-En el dispositivo se pueden ejecutar directamente:
+En el dispositivo:
 
 ```bash
-ssh defaultuser@192.168.1.39 '/usr/bin/harbour-chooser --selftest'
+ssh defaultuser@<telefono> '/usr/bin/harbour-chooser --selftest'
 ```
+
+## Estructura
+
+```
+harbour-chooser/
+├── src/
+│   ├── chooserengine.*      lógica pura: dedos, modos, tiempos, colores
+│   ├── chooserboard.*       QQuickPaintedItem: pintura y multitáctil
+│   ├── choosersettings.*    QSettings dentro de AppDataLocation
+│   ├── chooserfeedback.*    QSoundEffect + ngfd (D-Bus) para la vibración
+│   └── main.cpp             arranque, autotest y comprobación QML
+├── qml/                     interfaz Silica
+├── sounds/                  sonidos WAV
+├── icons/                   iconos de lanzador
+├── tools/generate_icons.py  generador del icono
+├── docs/                    notas del port y publicación
+└── rpm/                     empaquetado RPM
+```
+
+## Diferencias con la versión Android
+
+- Sailfish ya entrega la ventana a pantalla completa y no permite ocultar la
+  barra de estado del sistema, así que los ajustes «Full Screen» y «Additional
+  Button Padding» de Android se han sustituido por un margen fijo adaptado a
+  Silica.
+- La vibración usa ngfd (`com.nokia.NonGraphicFeedback1`) en lugar de
+  `Vibrator`/`VibrationEffect`, porque QtFeedback no está permitido por
+  Harbour.
+- No se incluyen la importación/exportación JSON de ajustes ni el selector de
+  idioma de Android; el texto usa `qsTr()` y sigue el idioma del sistema.
+- El efecto de «círculos negros» tras elegir en Single se ha adaptado a un
+  destello del color medio que funde a negro.
+
+## Documentación
+
+- [Notas del port](docs/PORT_NOTES.md): mapa Android → Sailfish, hilos y
+  comprobaciones.
+- [Publicación](docs/PUBLISHING.md): crear el repositorio, etiquetas, CI y
+  Chum.
+- [Changelog](CHANGELOG.md)
+- [Contribuir](CONTRIBUTING.md)
+- [Seguridad](SECURITY.md)
+- [Privacidad](PRIVACY.md)
 
 ## Licencia
 

@@ -1,0 +1,13 @@
+* text=auto eol=lf
+
+*.png binary
+*.wav binary
+*.jpg binary
+*.jpeg binary
+
+*.svg text
+*.qml text
+*.cpp text
+*.h text
+*.pro text
+*.spec text

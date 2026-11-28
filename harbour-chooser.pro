@@ -37,8 +37,16 @@ DISTFILES += \
     rpm/harbour-chooser.spec \
     README.md \
     CHANGELOG.md \
+    CONTRIBUTING.md \
+    SECURITY.md \
+    PRIVACY.md \
     LICENSE \
-    tools/generate_icons.py
+    docs/PORT_NOTES.md \
+    docs/PUBLISHING.md \
+    tools/generate_icons.py \
+    screenshots/single.png \
+    screenshots/group.png \
+    screenshots/order.png
 
 sounds.files = \
     sounds/finger_down.wav \

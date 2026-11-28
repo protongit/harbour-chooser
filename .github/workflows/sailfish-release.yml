@@ -1,0 +1,79 @@
+name: Release SailfishOS RPMs
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      sailfish_release:
+        description: SailfishOS Platform SDK release
+        required: true
+        default: 5.1.0.11
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  DEFAULT_SAILFISH_RELEASE: 5.1.0.11
+
+jobs:
+  build:
+    name: Build ${{ matrix.arch }} RPM
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        arch:
+          - aarch64
+          - armv7hl
+          - i486
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Select SailfishOS release
+        id: release
+        env:
+          INPUT_RELEASE: ${{ inputs.sailfish_release }}
+        run: |
+          release="${INPUT_RELEASE:-${DEFAULT_SAILFISH_RELEASE}}"
+          echo "release=${release}" >> "$GITHUB_OUTPUT"
+
+      - name: Build RPM
+        uses: R1tschY/sailfish-build-rpm@v1
+        with:
+          arch: ${{ matrix.arch }}
+          release: ${{ steps.release.outputs.release }}
+          check: false
+          fix-version: false
+
+      - name: Upload RPMs
+        uses: actions/upload-artifact@v4
+        with:
+          name: rpms-${{ matrix.arch }}
+          path: RPMS/*.rpm
+          if-no-files-found: error
+
+  release:
+    name: Publish release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download RPMs
+        uses: actions/download-artifact@v4
+        with:
+          path: rpms
+          merge-multiple: true
+
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: rpms/*.rpm
+          generate_release_notes: true

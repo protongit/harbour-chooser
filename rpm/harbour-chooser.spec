@@ -1,9 +1,9 @@
 Name:       harbour-chooser
 Summary:    Multi-touch random chooser
-Version:    1.0.0
-Release:    2
+Version:    1.0.1
+Release:    1
 License:    GPL-3.0-or-later
-URL:        https://github.com/UrAvgCode/Chooser
+URL:        https://github.com/protongit/harbour-chooser
 Source0:    %{name}-%{version}.tar.bz2
 Requires:   sailfishsilica-qt5 >= 0.10.9
 BuildRequires:  pkgconfig(sailfishapp) >= 1.0.2
@@ -19,6 +19,22 @@ Chooser is a multi-touch decision maker: everybody puts a finger on the
 screen and the app picks a random finger, splits the group into balanced
 teams, or numbers every finger in a random order. This is a native Sailfish
 OS port of the Android app Chooser by UrAvgCode.
+
+%if 0%{?_chum}
+Title: Chooser
+Type: desktop-application
+DeveloperName: protongit
+Categories:
+ - Utility
+AIRating: C
+AINote: AI-assisted port, manually tested on a Jolla Phone 2026.
+Custom:
+  Repo: https://github.com/protongit/harbour-chooser
+PackageIcon: https://raw.githubusercontent.com/protongit/harbour-chooser/main/icons/256x256/harbour-chooser.png
+Links:
+  Homepage: https://github.com/protongit/harbour-chooser
+  Bugtracker: https://github.com/protongit/harbour-chooser/issues
+%endif
 
 %prep
 %setup -q -n %{name}-%{version}
