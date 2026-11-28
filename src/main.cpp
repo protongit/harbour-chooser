@@ -312,16 +312,18 @@ QString qmlRoot()
 }
 
 void runDemo(QQuickView *view, ChooserEngine *engine, ChooserSettings *settings,
-             const QString &mode)
+             const QString &mode, bool keep)
 {
     if (mode == QStringLiteral("tutorial")) {
-        QTimer::singleShot(1500, [view]() {
-            const QImage image = view->grabWindow();
-            const QString path = QStringLiteral("/tmp/chooser-demo-tutorial.png");
-            image.save(path);
-            qWarning() << "demo screenshot" << path << image.size();
-            QCoreApplication::quit();
-        });
+        if (!keep) {
+            QTimer::singleShot(1500, [view]() {
+                const QImage image = view->grabWindow();
+                const QString path = QStringLiteral("/tmp/chooser-demo-tutorial.png");
+                image.save(path);
+                qWarning() << "demo screenshot" << path << image.size();
+                QCoreApplication::quit();
+            });
+        }
         return;
     }
 
@@ -351,15 +353,17 @@ void runDemo(QQuickView *view, ChooserEngine *engine, ChooserSettings *settings,
     });
 
     const int shotDelay = targetMode == 2 ? 4300 : 2200;
-    QTimer::singleShot(shotDelay, [view, settings, originalMode, originalCount, mode]() {
-        const QImage image = view->grabWindow();
-        const QString path = QStringLiteral("/tmp/chooser-demo-%1.png").arg(mode);
-        image.save(path);
-        qWarning() << "demo screenshot" << path << image.size();
+    QTimer::singleShot(shotDelay, [view, settings, originalMode, originalCount, mode, keep]() {
+        if (!keep) {
+            const QImage image = view->grabWindow();
+            const QString path = QStringLiteral("/tmp/chooser-demo-%1.png").arg(mode);
+            image.save(path);
+            qWarning() << "demo screenshot" << path << image.size();
 
-        settings->setMode(originalMode);
-        settings->setCount(originalCount);
-        QCoreApplication::quit();
+            settings->setMode(originalMode);
+            settings->setCount(originalCount);
+            QCoreApplication::quit();
+        }
     });
 }
 
@@ -418,6 +422,7 @@ int main(int argc, char *argv[])
 {
     bool selfTest = false;
     bool qmlCheck = false;
+    bool demoKeep = false;
     QString demoMode;
     for (int i = 1; i < argc; ++i) {
         if (qstrcmp(argv[i], "--selftest") == 0)
@@ -428,6 +433,8 @@ int main(int argc, char *argv[])
             demoMode = QStringLiteral("single");
         else if (qstrncmp(argv[i], "--demo=", 7) == 0)
             demoMode = QString::fromLocal8Bit(argv[i] + 7);
+        else if (qstrcmp(argv[i], "--keep") == 0)
+            demoKeep = true;
     }
 
     QCoreApplication::setOrganizationName(QStringLiteral("org.hensip"));
@@ -501,7 +508,7 @@ int main(int argc, char *argv[])
     view->show();
 
     if (!demoMode.isEmpty())
-        runDemo(view.data(), &engine, &settings, demoMode);
+        runDemo(view.data(), &engine, &settings, demoMode, demoKeep);
 
     return app->exec();
 }
