@@ -17,7 +17,6 @@
 #include <QObject>
 
 class QSoundEffect;
-class QFeedbackHapticsEffect;
 
 /*
  * Sound and vibration, mapped from the three events of the original app:
@@ -47,7 +46,6 @@ private:
     QSoundEffect *m_fingerDown;
     QSoundEffect *m_fingerUp;
     QSoundEffect *m_fingerChosen;
-    QFeedbackHapticsEffect *m_haptics;
 
     bool m_soundEnabled;
     bool m_vibrationEnabled;

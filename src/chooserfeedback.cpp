@@ -14,13 +14,16 @@
 #include "chooserfeedback.h"
 
 #include <QCoreApplication>
+#include <QDBusArgument>
+#include <QDBusConnection>
+#include <QDBusMessage>
+#include <QDBusMetaType>
+#include <QDBusVariant>
 #include <QDebug>
 #include <QDir>
 #include <QFileInfo>
 #include <QSoundEffect>
 #include <QUrl>
-
-#include <QtFeedback/QFeedbackHapticsEffect>
 
 namespace {
 
@@ -44,15 +47,71 @@ QString soundDirectory()
 
 } // namespace
 
+/*
+ * ngfd (the platform feedback daemon) exposes Play(event, a(sv)) on the
+ * system bus. Sailjail's Base permission already allows talking to it, so
+ * this avoids the extra QtFeedback dependency that Harbour does not accept.
+ */
+struct NgfProperty
+{
+    QString name;
+    QDBusVariant value;
+};
+
+Q_DECLARE_METATYPE(NgfProperty)
+
+QDBusArgument &operator<<(QDBusArgument &argument, const NgfProperty &property)
+{
+    argument.beginStructure();
+    argument << property.name << property.value;
+    argument.endStructure();
+    return argument;
+}
+
+const QDBusArgument &operator>>(const QDBusArgument &argument, NgfProperty &property)
+{
+    argument.beginStructure();
+    argument >> property.name >> property.value;
+    argument.endStructure();
+    return argument;
+}
+
+typedef QList<NgfProperty> NgfPropertyList;
+Q_DECLARE_METATYPE(NgfPropertyList)
+
+namespace {
+
+const char *kNgfService = "com.nokia.NonGraphicFeedback1.Backend";
+const char *kNgfPath = "/com/nokia/nonGraphicFeedback1";
+const char *kNgfInterface = "com.nokia.NonGraphicFeedback1.Backend";
+
+void playNgfEvent(const QString &event)
+{
+    QDBusMessage message = QDBusMessage::createMethodCall(
+        QString::fromLatin1(kNgfService),
+        QString::fromLatin1(kNgfPath),
+        QString::fromLatin1(kNgfInterface),
+        QStringLiteral("Play"));
+    message << event << QVariant::fromValue(NgfPropertyList());
+
+    const QDBusMessage reply = QDBusConnection::systemBus().call(message, QDBus::NoBlock);
+    if (reply.type() == QDBusMessage::ErrorMessage)
+        qWarning() << "Chooser: ngfd event failed:" << event << reply.errorMessage();
+}
+
+} // namespace
+
 ChooserFeedback::ChooserFeedback(QObject *parent)
     : QObject(parent)
     , m_fingerDown(new QSoundEffect(this))
     , m_fingerUp(new QSoundEffect(this))
     , m_fingerChosen(new QSoundEffect(this))
-    , m_haptics(new QFeedbackHapticsEffect(this))
     , m_soundEnabled(true)
     , m_vibrationEnabled(true)
 {
+    qDBusRegisterMetaType<NgfProperty>();
+    qDBusRegisterMetaType<NgfPropertyList>();
+
     m_fingerDown->setSource(QUrl::fromLocalFile(soundPath(QStringLiteral("finger_down.wav"))));
     m_fingerUp->setSource(QUrl::fromLocalFile(soundPath(QStringLiteral("finger_up.wav"))));
     m_fingerChosen->setSource(QUrl::fromLocalFile(soundPath(QStringLiteral("finger_chosen.wav"))));
@@ -60,11 +119,6 @@ ChooserFeedback::ChooserFeedback(QObject *parent)
     m_fingerDown->setVolume(0.9);
     m_fingerUp->setVolume(0.9);
     m_fingerChosen->setVolume(0.9);
-
-    m_haptics->setDuration(100);
-    m_haptics->setIntensity(1.0);
-    m_haptics->setAttackTime(0);
-    m_haptics->setFadeTime(0);
 }
 
 ChooserFeedback::~ChooserFeedback()
@@ -118,7 +172,8 @@ void ChooserFeedback::vibrate(int millis)
     if (!m_vibrationEnabled || millis <= 0)
         return;
 
-    m_haptics->stop();
-    m_haptics->setDuration(millis);
-    m_haptics->start();
+    // Long pulses use the "notice" effect, the short order ticks use the
+    // light touch effect. Both are haptic-only profiles shipped with ngfd.
+    playNgfEvent(millis >= 80 ? QStringLiteral("vibra")
+                              : QStringLiteral("feedback_press"));
 }

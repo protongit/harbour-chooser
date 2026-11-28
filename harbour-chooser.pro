@@ -1,9 +1,9 @@
 TARGET = harbour-chooser
 
 CONFIG += sailfishapp c++11 link_pkgconfig
-QT += quick
+QT += quick dbus
 
-PKGCONFIG += sailfishapp Qt5Multimedia Qt5Feedback
+PKGCONFIG += sailfishapp Qt5Multimedia
 
 SOURCES += \
     src/main.cpp \

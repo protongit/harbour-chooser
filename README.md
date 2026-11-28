@@ -31,7 +31,8 @@ al terminar la ronda.
   escritorio).
 - Sonidos originales de Chooser (convertidos de Opus a WAV) con
   `QSoundEffect`.
-- Vibración con `QFeedbackHapticsEffect` (a través de ngfd).
+- Vibración a través de ngfd (`com.nokia.NonGraphicFeedback1.Backend`), sin
+  dependencias extra.
 - Ajustes persistentes: sonido, vibración, tamaño de los círculos, retardo de
   selección por modo, duración de los círculos, «limpiar al tocar» y reinicio.
 - Tutorial ilustrado la primera vez que se abre la app.
@@ -46,7 +47,7 @@ harbour-chooser/
 │   ├── chooserengine.*      lógica pura: dedos, modos, tiempos, colores
 │   ├── chooserboard.*       QQuickPaintedItem: pintura y multitáctil
 │   ├── choosersettings.*    QSettings dentro de AppDataLocation
-│   ├── chooserfeedback.*    QSoundEffect + QtFeedback
+│   ├── chooserfeedback.*    QSoundEffect + ngfd (D-Bus) para la vibración
 │   └── main.cpp             arranque, autotest y comprobación QML
 ├── qml/                     interfaz Silica
 ├── sounds/                  sonidos WAV
