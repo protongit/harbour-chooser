@@ -7,7 +7,6 @@ Chooser. Ejecutar desde la raíz del proyecto:
     python3 tools/generate_icons.py
 """
 
-import math
 import os
 
 from PIL import Image, ImageDraw, ImageFilter
