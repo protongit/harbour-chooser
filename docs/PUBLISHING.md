@@ -14,14 +14,14 @@ gh repo create protongit/harbour-chooser --public
 
 git remote add origin https://github.com/protongit/harbour-chooser.git
 git push -u origin main
-git push origin v1.0.1
+git push origin v1.0.2
 ```
 
 Si ya existe el remoto:
 
 ```bash
 git push -u origin main
-git push origin v1.0.1
+git push origin v1.0.2
 ```
 
 ### Alternativa con SSH
@@ -29,7 +29,7 @@ git push origin v1.0.1
 ```bash
 git remote set-url origin git@github.com:protongit/harbour-chooser.git
 git push -u origin main
-git push origin v1.0.1
+git push origin v1.0.2
 ```
 
 ## 2. Metadatos del repositorio
@@ -68,9 +68,9 @@ El workflow `.github/workflows/sailfish-release.yml` se dispara con etiquetas
 5.1.0.11. Después crea una release de GitHub con los RPM adjuntos.
 
 ```bash
-git tag -a v1.0.1 -m "harbour-chooser 1.0.1"
+git tag -a v1.0.2 -m "harbour-chooser 1.0.2"
 git push origin main
-git push origin v1.0.1
+git push origin v1.0.2
 ```
 
 Comprueba la pestaña **Actions** y, cuando termine, que la release contiene los
@@ -95,7 +95,7 @@ Para enviarlo a Chum:
    targets de Sailfish OS.
 2. Sube un `_service` con `tar_git` apuntando a
    `https://github.com/protongit/harbour-chooser.git`, `branch=main` y
-   `revision=v1.0.1`.
+   `revision=v1.0.2`.
 3. Compila y valida en OBS.
 4. Envía el paquete a `sailfishos:chum:testing`.
 
@@ -105,7 +105,7 @@ El RPM pasa la validación:
 
 ```bash
 sfdk -c target=SailfishOS-5.1.0.11-aarch64 check -s harbour \
-  RPMS/harbour-chooser-1.0.1-1.aarch64.rpm
+  RPMS/harbour-chooser-1.0.2-1.aarch64.rpm
 ```
 
 Para Harbour hace falta una cuenta en <https://harbour.jolla.com/> y subir el

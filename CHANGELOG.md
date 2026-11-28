@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.2
+
+- Corrige la compilación en `armv7hl` e `i486`: en 32 bits `qreal` es `float`
+  y las llamadas `qBound`/`qMax`/`qMin` mezclaban `double` y `qreal`.
+- Primera release publicada desde GitHub Actions con los tres RPM.
+
 ## 1.0.1
 
 - Icono rediseñado al estilo de las apps nativas de Sailfish OS: forma

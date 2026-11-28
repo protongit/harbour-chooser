@@ -273,7 +273,7 @@ void ChooserBoard::drawCircle(QPainter *painter, const ChooserCircle &circle)
     QColor color = circle.color;
     if (circle.isGroup) {
         color = blendColor(QColor(Qt::white), circle.targetColor,
-                           qBound(0.0, circle.blend, 1.0));
+                           qBound(qreal(0.0), circle.blend, qreal(1.0)));
     }
     if (circle.isOrder && circle.coreRadius > circle.baseRadius)
         color = blendColor(color, QColor(Qt::white), 0.5);
@@ -282,7 +282,7 @@ void ChooserBoard::drawCircle(QPainter *painter, const ChooserCircle &circle)
     if (circle.isGroup) {
         lightColor = blendColor(QColor(180, 180, 180),
                                 QColor(255, 255, 255, 65),
-                                qBound(0.0, circle.blend, 1.0));
+                                qBound(qreal(0.0), circle.blend, qreal(1.0)));
     }
 
     const QRectF centerRect(circle.pos.x() - innerRadius,

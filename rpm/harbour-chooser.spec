@@ -1,6 +1,6 @@
 Name:       harbour-chooser
 Summary:    Multi-touch random chooser
-Version:    1.0.1
+Version:    1.0.2
 Release:    1
 License:    GPL-3.0-or-later
 URL:        https://github.com/protongit/harbour-chooser

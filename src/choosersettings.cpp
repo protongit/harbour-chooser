@@ -69,9 +69,9 @@ void ChooserSettings::load()
     m_count = qBound(m_mode == 1 ? 2 : 1, m_count, 5);
     m_soundEnabled = m_settings->value(kSound, true).toBool();
     m_vibrationEnabled = m_settings->value(kVibration, true).toBool();
-    m_circleSizeFactor = qBound(0.5,
+    m_circleSizeFactor = qBound(qreal(0.5),
                                 m_settings->value(kCircleSize, 1.0).toReal(),
-                                2.0);
+                                qreal(2.0));
     m_singleDelay = qBound(500, m_settings->value(kSingleDelay, 3000).toInt(), 15000);
     m_groupDelay = qBound(500, m_settings->value(kGroupDelay, 3000).toInt(), 15000);
     m_orderDelay = qBound(500, m_settings->value(kOrderDelay, 3000).toInt(), 15000);
@@ -147,7 +147,7 @@ void ChooserSettings::setVibrationEnabled(bool enabled)
 
 void ChooserSettings::setCircleSizeFactor(qreal factor)
 {
-    factor = qBound(0.5, factor, 2.0);
+    factor = qBound(qreal(0.5), factor, qreal(2.0));
     if (qFuzzyCompare(factor, m_circleSizeFactor))
         return;
     m_circleSizeFactor = factor;

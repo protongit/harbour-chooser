@@ -19,7 +19,7 @@ Android, Java ni WebView. Todo ocurre en el dispositivo y no hace ninguna
 conexión de red.
 
 **Repositorio:** <https://github.com/protongit/harbour-chooser>  
-**Versión:** 1.0.1 · probada en Jolla Phone 2026 (Sailfish OS 5.2.0.22)
+**Versión:** 1.0.2 · probada en Jolla Phone 2026 (Sailfish OS 5.2.0.22)
 
 ## Capturas
 

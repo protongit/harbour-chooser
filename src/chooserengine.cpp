@@ -73,12 +73,12 @@ void ChooserEngine::setCount(int count)
 
 void ChooserEngine::setCircleSizeFactor(qreal factor)
 {
-    m_circleSizeFactor = qBound(0.5, factor, 2.0);
+    m_circleSizeFactor = qBound(qreal(0.5), factor, qreal(2.0));
 }
 
 void ChooserEngine::setBaseRadius(qreal radius)
 {
-    m_baseRadius = qMax(10.0, radius);
+    m_baseRadius = qMax(qreal(10.0), radius);
 }
 
 void ChooserEngine::setSingleDelay(int ms)
@@ -228,7 +228,7 @@ QColor ChooserEngine::backgroundColor() const
     if (m_backgroundFlash <= 0)
         return Qt::black;
 
-    const qreal t = qBound(0.0, m_backgroundFlash, 1.0);
+    const qreal t = qBound(qreal(0.0), m_backgroundFlash, qreal(1.0));
     return QColor(
         qRound(0 * (1.0 - t) + m_background.red() * t),
         qRound(0 * (1.0 - t) + m_background.green() * t),
@@ -460,7 +460,7 @@ void ChooserEngine::updateCircle(ChooserCircle &circle, qreal dtMs)
         circle.sweepAngle += dtMs * 0.45;
 
     if (circle.isGroup && circle.blend < 1.0)
-        circle.blend = qMin(1.0, circle.blend + dtMs * 0.01);
+        circle.blend = qMin(qreal(1.0), circle.blend + dtMs * qreal(0.01));
 
     circle.timeMs += dtMs;
 }
@@ -503,7 +503,7 @@ bool ChooserEngine::tick(qreal dtMs)
         number.alphaSpeed += dtMs * 0.00004;
         number.alpha -= number.alphaSpeed * dtMs;
         number.alphaSpeed += dtMs * 0.00004;
-        number.alpha = qBound(0.0, number.alpha, 255.0);
+        number.alpha = qBound(qreal(0.0), number.alpha, qreal(255.0));
         number.pos.setX(number.origin.x()
                         + std::sin(number.timeMs * 0.003) * number.size * 0.25);
         number.pos.setY(number.pos.y() - number.size * dtMs * 0.0005);
