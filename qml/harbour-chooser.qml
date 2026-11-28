@@ -29,4 +29,13 @@ ApplicationWindow {
     }
 
     Component.onCompleted: tutorialTimer.start()
+
+    // Used by --demo to produce a screenshot on devices where the window
+    // grab path is unavailable.
+    function captureTo(path) {
+        contentItem.grabToImage(function(result) {
+            var ok = result.saveToFile(path)
+            console.log("CAPTURE " + path + " " + ok)
+        })
+    }
 }

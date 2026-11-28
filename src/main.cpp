@@ -317,11 +317,10 @@ void runDemo(QQuickView *view, ChooserEngine *engine, ChooserSettings *settings,
     if (mode == QStringLiteral("tutorial")) {
         if (!keep) {
             QTimer::singleShot(1500, [view]() {
-                const QImage image = view->grabWindow();
-                const QString path = QStringLiteral("/tmp/chooser-demo-tutorial.png");
-                image.save(path);
-                qWarning() << "demo screenshot" << path << image.size();
-                QCoreApplication::quit();
+                QMetaObject::invokeMethod(view->rootObject(), "captureTo",
+                                          Q_ARG(QVariant,
+                                                QStringLiteral("/tmp/chooser-demo-tutorial.png")));
+                QTimer::singleShot(1000, []() { QCoreApplication::quit(); });
             });
         }
         return;
@@ -355,14 +354,14 @@ void runDemo(QQuickView *view, ChooserEngine *engine, ChooserSettings *settings,
     const int shotDelay = targetMode == 2 ? 4300 : 2200;
     QTimer::singleShot(shotDelay, [view, settings, originalMode, originalCount, mode, keep]() {
         if (!keep) {
-            const QImage image = view->grabWindow();
-            const QString path = QStringLiteral("/tmp/chooser-demo-%1.png").arg(mode);
-            image.save(path);
-            qWarning() << "demo screenshot" << path << image.size();
-
-            settings->setMode(originalMode);
-            settings->setCount(originalCount);
-            QCoreApplication::quit();
+            QMetaObject::invokeMethod(view->rootObject(), "captureTo",
+                                      Q_ARG(QVariant,
+                                            QStringLiteral("/tmp/chooser-demo-%1.png").arg(mode)));
+            QTimer::singleShot(1000, [settings, originalMode, originalCount]() {
+                settings->setMode(originalMode);
+                settings->setCount(originalCount);
+                QCoreApplication::quit();
+            });
         }
     });
 }
