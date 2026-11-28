@@ -17,8 +17,10 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QIcon>
 #include <QImage>
 #include <QMap>
+#include <QPixmap>
 #include <QSet>
 #include <QStandardPaths>
 #include <QTextStream>
@@ -524,6 +526,7 @@ int main(int argc, char *argv[])
 {
     bool selfTest = false;
     bool touchTest = false;
+    bool iconCheck = false;
     bool qmlCheck = false;
     bool hapticCheck = false;
     bool demoKeep = false;
@@ -533,6 +536,8 @@ int main(int argc, char *argv[])
             selfTest = true;
         else if (qstrcmp(argv[i], "--touchtest") == 0)
             touchTest = true;
+        else if (qstrcmp(argv[i], "--iconcheck") == 0)
+            iconCheck = true;
         else if (qstrcmp(argv[i], "--qmlcheck") == 0)
             qmlCheck = true;
         else if (qstrcmp(argv[i], "--hapticcheck") == 0)
@@ -562,6 +567,16 @@ int main(int argc, char *argv[])
 
     if (touchTest)
         return runTouchTest();
+
+    if (iconCheck) {
+        const QIcon icon = QIcon::fromTheme(QStringLiteral("harbour-chooser"));
+        const QPixmap pixmap = icon.pixmap(256, 256);
+        pixmap.save(QStringLiteral("/tmp/chooser-theme-icon.png"));
+        qDebug() << "Chooser: icon theme" << QIcon::themeName()
+                 << "sizes" << icon.availableSizes()
+                 << "pixmap" << pixmap.size();
+        return pixmap.isNull() ? 1 : 0;
+    }
 
     qmlRegisterType<ChooserBoard>("harbour.chooser", 1, 0, "ChooserBoard");
     qmlRegisterUncreatableType<ChooserEngine>("harbour.chooser", 1, 0,
